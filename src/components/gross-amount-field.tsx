@@ -13,6 +13,7 @@ export function GrossAmountField({
   onChange,
   taxMethod,
   days,
+  payDate,
   required,
 }: {
   id?: string;
@@ -20,6 +21,8 @@ export function GrossAmountField({
   onChange: (n: number) => void;
   taxMethod: TaxMethod;
   days?: number;
+  /** 지급일 — 사업소득 원천 세율(3.3%→2.2%) 기준 */
+  payDate?: string;
   required?: boolean;
 }) {
   const [text, setText] = useState(formatWonInput(value));
@@ -27,7 +30,7 @@ export function GrossAmountField({
     setText(formatWonInput(value));
   }, [value]);
 
-  const tax = calcTax({ method: taxMethod, gross: value, days });
+  const tax = calcTax({ method: taxMethod, gross: value, days, payDate });
 
   return (
     <div className="space-y-1.5">

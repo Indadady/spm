@@ -1,9 +1,11 @@
 import { COMPANY } from "./company";
-import { formatWon } from "./format";
+import { formatWon, payDateIso } from "./format";
+import { businessWithholdingRate } from "./tax";
 import type { Contract, Payout } from "./types";
 
 export function defaultContract(payout: Payout): Contract {
   if (payout.contract) return payout.contract;
+  const rate = businessWithholdingRate(payDateIso(payout));
   return {
     title: "용역 계약서",
     periodStart: payout.periodStart,
@@ -25,7 +27,7 @@ export function defaultContract(payout: Payout): Contract {
       },
       {
         title: "제3조 (용역비)",
-        body: `갑은 을에게 용역비 금 ${formatWon(payout.gross)}을 총액으로 지급한다. 사업소득 원천징수 3.3%(소득세 3%, 지방소득세 0.3%)를 제외한 금액을 을의 본인 명의 계좌로 입금한다.`,
+        body: `갑은 을에게 용역비 금 ${formatWon(payout.gross)}을 총액으로 지급한다. 사업소득 원천징수 ${rate.totalPct}(소득세 ${rate.incomePct}, 지방소득세 ${rate.localPct})를 제외한 금액을 을의 본인 명의 계좌로 입금한다.`,
       },
       {
         title: "제4조 (자료 제출)",

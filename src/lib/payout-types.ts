@@ -23,14 +23,14 @@ export const PAYOUT_TYPES: PayoutTypeDef[] = [
   {
     id: "lecture",
     name: "강사료",
-    short: "사업소득 3.3%",
+    short: "사업소득 2.2%",
     when: "해설·특강·연수 강의처럼 지식 제공의 대가로 주는 돈입니다.",
     taxDefault: "business-3-3",
-    taxHint: "사업소득으로 보고 3.3%를 원천징수한 뒤 이체합니다. 직원 급여는 SPM에 넣지 않습니다.",
+    taxHint: "사업소득으로 보고 2.2%(소득세 2%+지방소득세 0.2%, 2027.1.1~)를 원천징수한 뒤 이체합니다. 직원 급여는 SPM에 넣지 않습니다.",
     payee: "강사",
     flow: [
       "링크로 성명·주민등록번호·신분증·본인 계좌 수집",
-      "발주처가 정한 금액에서 원천 3.3% 제외 후 이체",
+      "발주처가 정한 금액에서 원천 2.2% 제외 후 이체",
       "이체증·원천 신고 자료 보관",
     ],
     evidence: [
@@ -42,14 +42,14 @@ export const PAYOUT_TYPES: PayoutTypeDef[] = [
   {
     id: "event-staff",
     name: "행사요원",
-    short: "사업소득 3.3%",
+    short: "사업소득 2.2%",
     when: "인솔 보조, 짐 내리기, 당일 스태프처럼 행사에만 붙는 사람입니다.",
     taxDefault: "business-3-3",
-    taxHint: "근로소득·일용이 아니라 사업소득 3.3%로 정리합니다.",
+    taxHint: "근로소득·일용이 아니라 사업소득 2.2%(2027.1.1~)로 정리합니다.",
     payee: "행사요원",
     flow: [
       "링크로 성명·주민등록번호·신분증·본인 계좌 수집",
-      "원천 3.3% 제외 후 이체",
+      "원천 2.2% 제외 후 이체",
     ],
     evidence: [
       ...payeeEvidence,
@@ -59,15 +59,15 @@ export const PAYOUT_TYPES: PayoutTypeDef[] = [
   {
     id: "experience",
     name: "체험비",
-    short: "3.3% 또는 세금계산서",
+    short: "2.2% 또는 세금계산서",
     when: "공방, 농장, 레일바이크처럼 현지 체험장에 주는 돈입니다.",
     taxDefault: "business-3-3",
-    taxHint: "개인이면 사업소득 3.3%. 사업자등록이 있으면 세금계산서로 바꿉니다.",
+    taxHint: "개인이면 사업소득 2.2%(2027.1.1~). 사업자등록이 있으면 세금계산서로 바꿉니다.",
     payee: "체험장·운영자",
     flow: [
       "견적·인원 확인",
       "사업자 없으면 인적정보 링크 수집",
-      "세금계산서 또는 원천 3.3% 후 이체",
+      "세금계산서 또는 원천 2.2% 후 이체",
     ],
     evidence: [
       ...payeeEvidence,
@@ -80,14 +80,14 @@ export const PAYOUT_TYPES: PayoutTypeDef[] = [
   {
     id: "freelancer",
     name: "개인사업자 · 프리랜서",
-    short: "용역 3.3%",
+    short: "용역 2.2%",
     when: "가이드, 기사, 자문, 디자인처럼 개인에게 용역비를 줄 때입니다.",
     taxDefault: "business-3-3",
-    taxHint: "기본은 사업소득 3.3%. 세금계산서를 끊는 사업자면 원천 없이 이체합니다.",
+    taxHint: "기본은 사업소득 2.2%(2027.1.1~). 세금계산서를 끊는 사업자면 원천 없이 이체합니다.",
     payee: "개인사업자 또는 프리랜서",
     flow: [
       "링크로 성명·주민등록번호·신분증·본인 계좌 수집",
-      "원천 3.3% 제외 후 이체",
+      "원천 2.2% 제외 후 이체",
     ],
     evidence: [
       ...payeeEvidence,
@@ -98,16 +98,16 @@ export const PAYOUT_TYPES: PayoutTypeDef[] = [
   {
     id: "revenue-share",
     name: "수익쉐어",
-    short: "정산 후 3.3%",
+    short: "정산 후 2.2%",
     when: "공동 기획, 현지 파트너, 강사와 행사 수익을 나누는 약정입니다.",
     taxDefault: "business-3-3",
-    taxHint: "정산 후 개인 배분은 사업소득 3.3%. 사업자면 세금계산서입니다.",
+    taxHint: "정산 후 개인 배분은 사업소득 2.2%(2027.1.1~). 사업자면 세금계산서입니다.",
     payee: "수익 배분 파트너",
     flow: [
       "배분 비율 약정",
       "매출·원가 확정 후 정산서",
       "인적정보 수집 또는 세금계산서",
-      "원천 3.3% 또는 계산서 후 이체",
+      "원천 2.2% 또는 계산서 후 이체",
     ],
     evidence: [
       ...payeeEvidence,

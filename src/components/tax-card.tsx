@@ -18,20 +18,21 @@ export function TaxCard({
   payee?: PayeeProfile;
 }) {
   const { updatePayout } = useStore();
+  const payDate = payDateIso(payout);
   const tax = calcTax({
     method: payout.taxMethod,
     gross: payout.gross,
     days: payout.days,
+    payDate,
   });
   const memo = taxMemoFor(payout, payee);
-  const payDate = payDateIso(payout);
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>세무 전달 자료</CardTitle>
         <p className="text-xs text-muted-foreground">
-          지급일을 바꾸면 아래 글의 지급일도 바로 바뀝니다. 계좌는 상대가 제출한 뒤 채워집니다.
+          지급일을 바꾸면 원천 세율·지급일이 바로 바뀝니다. 계좌는 상대가 제출한 뒤 채워집니다.
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -39,6 +40,7 @@ export function TaxCard({
           value={payout.gross}
           taxMethod={payout.taxMethod}
           days={payout.days}
+          payDate={payDate}
           onChange={(gross) => updatePayout(payout.id, { gross })}
         />
         <div className="space-y-1.5">

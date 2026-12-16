@@ -1,5 +1,5 @@
 import type { PayeeProfile, Payout, TaxMethod } from "./types";
-import { formatAccount, formatPayDate } from "./format";
+import { formatAccount, formatPayDate, payDateIso, todaySeoulIso } from "./format";
 
 export type TaxResult = {
   method: TaxMethod;
@@ -12,7 +12,46 @@ export type TaxResult = {
   withholding: number;
   net: number;
   notes: string[];
+  /** 사업소득 원천 시 적용 합계율 라벨 (예: "2.2%") */
+  businessRateLabel?: string;
 };
+
+/** 인적용역 사업소득 원천징수율 인하 시행일 (소득세 2% + 지방소득세 0.2% = 2.2%) */
+export const BUSINESS_WITHHOLDING_CUTOVER = "2027-01-01";
+
+export type BusinessWithholdingRate = {
+  incomeRate: number;
+  localOnIncome: number;
+  totalPct: string;
+  incomePct: string;
+  localPct: string;
+  methodLabel: string;
+  note: string;
+};
+
+export function businessWithholdingRate(payDate?: string): BusinessWithholdingRate {
+  const date = payDate && /^\d{4}-\d{2}-\d{2}$/.test(payDate) ? payDate : todaySeoulIso();
+  if (date >= BUSINESS_WITHHOLDING_CUTOVER) {
+    return {
+      incomeRate: 0.02,
+      localOnIncome: 0.1,
+      totalPct: "2.2%",
+      incomePct: "2%",
+      localPct: "0.2%",
+      methodLabel: "사업소득 원천징수 2.2%",
+      note: "소득세 2%와 지방소득세 0.2%를 적용한 뒤 10원 미만을 버립니다.",
+    };
+  }
+  return {
+    incomeRate: 0.03,
+    localOnIncome: 0.1,
+    totalPct: "3.3%",
+    incomePct: "3%",
+    localPct: "0.3%",
+    methodLabel: "사업소득 원천징수 3.3%",
+    note: "소득세 3%와 지방소득세 0.3%를 적용한 뒤 10원 미만을 버립니다. (2027.1.1부터 2.2%)",
+  };
+}
 
 function floorWon(n: number) {
   return Math.floor(Math.max(0, n));
@@ -30,6 +69,8 @@ export function calcTax(input: {
   method: TaxMethod;
   gross: number;
   days?: number;
+  /** 지급일(YYYY-MM-DD). 사업소득 원천 세율 기준일 */
+  payDate?: string;
 }): TaxResult {
   const gross = Math.max(0, Math.round(input.gross || 0));
 
@@ -49,12 +90,13 @@ export function calcTax(input: {
   }
 
   if (input.method === "business-3-3") {
-    const incomeTax = floor10(gross * 0.03);
-    const localTax = floor10(incomeTax * 0.1);
+    const rate = businessWithholdingRate(input.payDate);
+    const incomeTax = floor10(gross * rate.incomeRate);
+    const localTax = floor10(incomeTax * rate.localOnIncome);
     const withholding = incomeTax + localTax;
     return {
       method: input.method,
-      methodLabel: "사업소득 원천징수 3.3%",
+      methodLabel: rate.methodLabel,
       gross,
       expense: 0,
       taxable: gross,
@@ -62,7 +104,8 @@ export function calcTax(input: {
       localTax,
       withholding,
       net: gross - withholding,
-      notes: ["소득세 3%와 지방소득세 0.3%를 적용한 뒤 10원 미만을 버립니다."],
+      notes: [rate.note],
+      businessRateLabel: rate.totalPct,
     };
   }
 
@@ -122,6 +165,7 @@ export function formatTaxMemo(input: {
   account?: string;
   holder?: string;
   payDate: string;
+  rateLabel?: string;
   rrn?: string;
   insurance?: boolean;
   passportSubmitted?: boolean;
@@ -134,9 +178,10 @@ export function formatTaxMemo(input: {
   const last = payLine
     ? `최종 입금 예정 금액: ${formatWonPlain(input.net)}        ${payLine} 지급일 ${input.payDate}`
     : `최종 입금 예정 금액: ${formatWonPlain(input.net)}        지급일 ${input.payDate}`;
+  const rate = input.rateLabel ?? businessWithholdingRate().totalPct;
   const lines = [
     `세전 ${formatWonPlain(input.gross)}`,
-    `사업소득세 원천징수(3.3%) 적용: ${formatWonPlain(input.withholding)} (1원 단위 절사)`,
+    `사업소득세 원천징수(${rate}) 적용: ${formatWonPlain(input.withholding)} (1원 단위 절사)`,
     last,
   ];
   if (input.rrn) {
@@ -150,7 +195,13 @@ export function formatTaxMemo(input: {
 }
 
 export function taxMemoFor(payout: Payout, payee?: PayeeProfile) {
-  const tax = calcTax({ method: payout.taxMethod, gross: payout.gross, days: payout.days });
+  const payDate = payDateIso(payout);
+  const tax = calcTax({
+    method: payout.taxMethod,
+    gross: payout.gross,
+    days: payout.days,
+    payDate,
+  });
   const passportSubmitted = Boolean(payee?.passportImageUrl || payee?.passportImageDataUrl);
   return formatTaxMemo({
     gross: tax.gross,
@@ -159,7 +210,8 @@ export function taxMemoFor(payout: Payout, payee?: PayeeProfile) {
     bank: payee?.bank,
     account: payee?.account,
     holder: payee?.holder,
-    payDate: formatPayDate(payout.paidDate || payout.dueDate),
+    payDate: formatPayDate(payDate),
+    rateLabel: tax.businessRateLabel,
     rrn: payee?.rrn,
     insurance: Boolean(payout.collectInsurance && payee?.rrn),
     passportSubmitted,

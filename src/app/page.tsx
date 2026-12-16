@@ -76,7 +76,11 @@ export default function HomePage() {
         ) : (
           <ul className="space-y-2.5">
             {payoutsShown.recent.map((p) => {
-              const tax = calcTax({ method: p.taxMethod, gross: p.gross });
+              const tax = calcTax({
+                method: p.taxMethod,
+                gross: p.gross,
+                payDate: p.paidDate || p.dueDate,
+              });
               const payee = payeeLive(p.id);
               const got = payeeReady(payee);
               const key = `payout:${p.id}`;

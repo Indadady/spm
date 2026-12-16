@@ -117,7 +117,11 @@ export default function ArchivePage() {
                 {activeYear}년 {monthLabel(block.month)}
               </h2>
               {block.payouts.map((p) => {
-                const tax = calcTax({ method: p.taxMethod, gross: p.gross });
+                const tax = calcTax({
+                  method: p.taxMethod,
+                  gross: p.gross,
+                  payDate: p.paidDate || p.dueDate,
+                });
                 const payee = payeeLive(p.id);
                 const got = Boolean(payee?.name && payee?.bank && payee?.account);
                 const key = `payout:${p.id}`;

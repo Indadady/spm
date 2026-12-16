@@ -7,6 +7,7 @@ export type PayoutTypeId =
 
 export type LedgerSide = "out" | "in";
 
+/** 사업소득 인적용역 원천. 저장 키 `business-3-3` 유지. 세율은 지급일 기준(2027.1.1~ 2.2%). */
 export type TaxMethod = "business-3-3" | "tax-invoice" | "other-income-60";
 
 export type PayoutStatus =

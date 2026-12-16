@@ -26,8 +26,8 @@ export default function NewPayoutPage() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">새 지급</h1>
       <p className="text-sm text-muted-foreground">
-        세전 금액을 넣으면 3.3% 원천과 이체액이 바로 나옵니다. 받는 사람 화면에는 금액이 보이지
-        않습니다. 링크에서는 이체용 성명·주민번호·신분증·계좌만 받습니다.
+        세전 금액을 넣으면 원천(지급일 기준 2.2%, 2027.1.1~)과 이체액이 바로 나옵니다. 받는 사람
+        화면에는 금액이 보이지 않습니다. 링크에서는 이체용 성명·주민번호·신분증·계좌만 받습니다.
       </p>
       <form
         className="space-y-4"
@@ -82,7 +82,13 @@ export default function NewPayoutPage() {
           <Label htmlFor="event">행사명 (있으면)</Label>
           <Input id="event" value={eventName} onChange={(e) => setEventName(e.target.value)} />
         </div>
-        <GrossAmountField value={gross} onChange={setGross} taxMethod="business-3-3" required />
+        <GrossAmountField
+          value={gross}
+          onChange={setGross}
+          taxMethod="business-3-3"
+          payDate={due}
+          required
+        />
         <div className="space-y-1.5">
           <Label htmlFor="due">지급일</Label>
           <Input id="due" type="date" value={due} onChange={(e) => setDue(e.target.value)} required />
