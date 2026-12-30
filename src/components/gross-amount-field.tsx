@@ -57,6 +57,9 @@ export function GrossAmountField({
       <p className="text-xs leading-relaxed text-muted-foreground">
         원천 {formatWon(tax.withholding)} · 이체{" "}
         <span className="font-semibold text-foreground">{formatWon(tax.net)}</span>
+        {tax.businessRateLabel ? (
+          <span className="ml-1.5 text-[11px] tabular-nums">· 적용 {tax.businessRateLabel}</span>
+        ) : null}
       </p>
     </div>
   );

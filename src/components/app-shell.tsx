@@ -35,6 +35,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname() || "/";
   const bare = path.startsWith("/p/") || path.startsWith("/g/");
   const onCollect = path.startsWith("/collect");
+  const onHome = path === "/" || path === "";
   const createHref = navHref(onCollect ? "/collect/new" : "/payouts/new");
   const createLabel = onCollect ? "새 링크" : "새 지급";
 
@@ -45,7 +46,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-full flex-col bg-background">
       <header className="sticky top-0 z-50 border-b border-[color:var(--gold)]/50 bg-[color:var(--navy)] text-white">
-        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4">
+        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4 lg:max-w-[1280px] lg:px-6">
           <a href={navHref("/")} onClick={goHard} className="flex min-w-0 items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -82,21 +83,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 );
               })}
             </nav>
-            <a
-              href={createHref}
-              onClick={goHard}
-              className={cn(
-                buttonVariants({ size: "sm" }),
-                "bg-[color:var(--gold)] text-[color:var(--navy)] hover:bg-[color:var(--gold)]/90"
-              )}
-            >
-              <Plus className="size-4" />
-              {createLabel}
-            </a>
+            {onHome ? null : (
+              <a
+                href={createHref}
+                onClick={goHard}
+                className={cn(
+                  buttonVariants({ size: "sm" }),
+                  "bg-[color:var(--gold)] text-[color:var(--navy)] hover:bg-[color:var(--gold)]/90"
+                )}
+              >
+                <Plus className="size-4" />
+                {createLabel}
+              </a>
+            )}
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 pb-24 sm:py-8 sm:pb-10">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 pb-24 sm:py-8 sm:pb-10 lg:max-w-[1280px] lg:px-6">
         {children}
       </main>
       <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[color:var(--border)] bg-[color:var(--card)]/95 backdrop-blur sm:hidden">

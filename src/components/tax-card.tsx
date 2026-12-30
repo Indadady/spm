@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { payDateIso } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { calcTax, taxMemoFor } from "@/lib/tax";
+import { calcPayoutTax, taxMemoFor } from "@/lib/tax";
 import type { PayeeProfile, Payout } from "@/lib/types";
 
 export function TaxCard({
@@ -19,12 +19,7 @@ export function TaxCard({
 }) {
   const { updatePayout } = useStore();
   const payDate = payDateIso(payout);
-  const tax = calcTax({
-    method: payout.taxMethod,
-    gross: payout.gross,
-    days: payout.days,
-    payDate,
-  });
+  const tax = calcPayoutTax(payout);
   const memo = taxMemoFor(payout, payee);
 
   return (
@@ -66,6 +61,7 @@ export function TaxCard({
           <p className="text-xs text-muted-foreground">
             소득세 {tax.incomeTax.toLocaleString("ko-KR")}원 · 지방소득세{" "}
             {tax.localTax.toLocaleString("ko-KR")}원
+            {tax.businessRateLabel ? ` · 적용 ${tax.businessRateLabel}` : ""}
           </p>
           <CopyButton text={memo} label="세무 자료 복사" />
         </div>

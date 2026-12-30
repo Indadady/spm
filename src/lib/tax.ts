@@ -194,14 +194,32 @@ export function formatTaxMemo(input: {
   return lines.join("\n");
 }
 
-export function taxMemoFor(payout: Payout, payee?: PayeeProfile) {
+/** 지급일 기준 세율. 이체 완료된 2026 건은 지급일을 그대로 써서 3.3%를 유지합니다. */
+export function payoutTaxPayDate(payout: Pick<Payout, "paidDate" | "dueDate" | "status">) {
   const payDate = payDateIso(payout);
-  const tax = calcTax({
+  if (
+    payout.status === "paid" &&
+    payDate &&
+    /^\d{4}-\d{2}-\d{2}$/.test(payDate) &&
+    payDate < BUSINESS_WITHHOLDING_CUTOVER
+  ) {
+    return payDate;
+  }
+  return payDate;
+}
+
+export function calcPayoutTax(payout: Payout): TaxResult {
+  return calcTax({
     method: payout.taxMethod,
     gross: payout.gross,
     days: payout.days,
-    payDate,
+    payDate: payoutTaxPayDate(payout),
   });
+}
+
+export function taxMemoFor(payout: Payout, payee?: PayeeProfile) {
+  const payDate = payoutTaxPayDate(payout);
+  const tax = calcPayoutTax(payout);
   const passportSubmitted = Boolean(payee?.passportImageUrl || payee?.passportImageDataUrl);
   return formatTaxMemo({
     gross: tax.gross,
